@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CINE OFERTAS MÉXICO - Gift Cards Baratas</title>
+    <style>
+        :root {
+            --cine-red: #E50914; /* Color Cinepolis/Netflix */
+            --cine-blue: #0A58CA; /* Color Cinemex */
+            --bg-dark: #141414;
+            --bg-card: #1f1f1f;
+            --text-main: #ffffff;
+            --gold: #FFD700;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* HEADER */
+        header {
+            background: linear-gradient(to bottom, #000000, #141414);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--cine-red);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: white;
+            text-shadow: 0 0 10px var(--cine-red);
+        }
+        
+        .logo span { color: var(--cine-red); }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        button { cursor: pointer; transition: 0.3s; }
+
+        .btn-cart {
+            background: transparent;
+            border: 2px solid var(--text-main);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 50px;
+            font-weight: bold;
+            position: relative;
+        }
+        
+        .btn-cart:hover { background: white; color: black; }
+
+        .cart-badge {
+            position: absolute;
+            top: -5px; right: -5px;
+            background: var(--cine-red);
+            color: white;
+            border-radius: 50%;
+            width: 22px; height: 22px;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 0.8rem;
+        }
+
+        .btn-login {
+            background-color: var(--cine-red);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .user-info { display: none; color: #aaa; font-size: 0.9rem; }
+        .user-info span { color: white; font-weight: bold; margin-right: 10px;}
+
+        /* PRODUCTOS */
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .hero-text {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .hero-text h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        .hero-text p { color: #bbb; font-size: 1.2rem; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #333;
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .card:hover { transform: scale(1.03); border-color: var(--cine-red); }
+
+        .brand-stripe {
+            height: 5px;
+            width: 100%;
+        }
+        .cinepolis { background-color: #0b54a3; } /* Azul Cinépolis */
+        .cinemex { background-color: #c60c30; }   /* Rojo Cinemex */
+
+        .card-body { padding: 20px; text-align: center; flex-grow: 1; }
+
+        .card h3 { margin: 0 0 10px 0; font-size: 1.4rem; }
+        
+        .saldo-badge {
+            background: #333;
+            color: var(--gold);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: white;
+            margin: 15px 0;
+        }
+        .price span { font-size: 1rem; font-weight: 400; color: #888; }
+
+        .btn-buy {
+            background-color: white;
+            color: black;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            font-weight: 900;
+            text-transform: uppercase;
+            font-size: 1rem;
+        }
+        .btn-buy:hover { background-color: var(--cine-red); color: white; }
+
+        /* MODALES */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #1a1a1a;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 450px;
+            border: 1px solid #444;
+            color: white;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            top: 10px; right: 15px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #888;
+        }
+
+        /* Forms */
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #333;
+            border: 1px solid #555;
+            color: white;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--cine-red);
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 1rem;
+        }
+
+        .bank-info {
+            background: #252525;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 20px 0;
+            border-left: 4px solid var(--cine-red);
+        }
+        
+        .whatsapp-btn {
+            background-color: #25D366;
+            color: white;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">CINE<span>MEXICO</span></div>
+        <div class="header-controls">
+            <div id="user-panel" class="user-info">
+                Hola, <span id="username-display">User</span> 
+                <a href="#" onclick="logout()" style="color:#888; text-decoration:none;">(Salir)</a>
+            </div>
+            
+            <button id="login-btn" class="btn-login" onclick="openModal('authModal')">INGRESAR</button>
+
+            <button class="btn-cart" onclick="openCart()">
+                🛒 <span id="cart-count" class="cart-badge">0</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="hero-text">
+            <h1>ENTRADAS Y COMBOS</h1>
+            <p>Disfruta del cine al mejor precio. Ahorra hasta un 50%.</p>
+        </div>
+
+        <div class="grid" id="product-grid">
+            </div>
+    </div>
+
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('authModal')">&times;</span>
+            
+            <div id="login-view">
+                <h2>Iniciar Sesión</h2>
+                <input type="text" id="l-email" placeholder="Usuario / Correo">
+                <input type="password" id="l-pass" placeholder="Contraseña">
+                <button class="action-btn" onclick="login()">ENTRAR</button>
+                <p style="text-align:center; margin-top:15px; color:#888; cursor:pointer;" onclick="toggleAuth('register')">
+                    ¿No tienes cuenta? Regístrate
+                </p>
+            </div>
+
+            <div id="register-view" style="display:none;">
+                <h2>Crear Cuenta</h2>
+                <input type="text" id="r-email" placeholder="Crea un Usuario">
+                <input type="password" id="r-pass" placeholder="Crea una Contraseña">
+                <button class="action-btn" onclick="register()">REGISTRARSE</button>
+                <p style="text-align:center; margin-top:15px; color:#888; cursor:pointer;" onclick="toggleAuth('login')">
+                    ¿Ya tienes cuenta? Ingresa
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('cartModal')">&times;</span>
+            <h2>Tu Carrito</h2>
+            
+            <div id="cart-items" style="max-height: 200px; overflow-y: auto; margin-bottom: 20px; border-bottom: 1px solid #444;">
+                </div>
+
+            <div style="text-align: right; font-size: 1.3rem; font-weight: bold; margin-bottom: 15px;">
+                TOTAL: <span id="cart-total" style="color: var(--gold);">$0 MXN</span>
+            </div>
+
+            <button id="btn-pay" class="action-btn" onclick="checkout()">PAGAR AHORA</button>
+
+            <div id="bank-details" style="display:none;">
+                <h3 style="color: var(--cine-red);">Realiza tu transferencia</h3>
+                <div class="bank-info">
+                    <p style="margin:5px 0;"><strong>BANCO:</strong> NVIO</p>
+                    <p style="margin:5px 0;"><strong>TITULAR:</strong> Francisco</p>
+                    <p style="margin:5px 0;"><strong>CUENTA:</strong> 710969000183315124</p>
+                </div>
+                <p style="font-size:0.9rem; color:#aaa;">Envía tu comprobante para recibir tus códigos QR o Gift Cards al instante.</p>
+                
+                <a href="#" onclick="sendWhatsapp()" class="whatsapp-btn">
+                    Enviar Comprobante por WhatsApp
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        // Precios mínimos $100 MXN
+        const products = [
+            { id: 1, type: 'cinepolis', name: "Tarjeta Regalo $300", desc: "Saldo válido para dulcería y taquilla", price: 180 },
+            { id: 2, type: 'cinepolis', name: "Tarjeta Regalo $500", desc: "Saldo válido para dulcería y taquilla", price: 300 },
+            { id: 3, type: 'cinemex', name: "Combo Pareja VIP", desc: "2 Entradas VIP + Palomitas + 2 Refrescos", price: 220 },
+            { id: 4, type: 'cinemex', name: "Tarjeta Regalo $600", desc: "Crédito Cinemex Invitado Especial", price: 350 },
+            { id: 5, type: 'cinepolis', name: "4 Entradas Tradicionales", desc: "Lunes a Domingo cualquier función", price: 150 },
+            { id: 6, type: 'universal', name: "Pack Cinefan $1000", desc: "Válido en cualquier cadena", price: 600 }
+        ];
+
+        const CONFIG = {
+            phone: "12296558023" // Tu número
+        };
+
+        // --- STATE ---
+        let cart = [];
+        let user = localStorage.getItem('cineUser'); // Persistencia simple
+
+        // --- INIT ---
+        window.onload = () => {
+            renderProducts();
+            updateAuthUI();
+        };
+
+        // --- RENDER ---
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            products.forEach(p => {
+                const stripeClass = p.type === 'cinepolis' ? 'cinepolis' : (p.type === 'cinemex' ? 'cinemex' : 'cinepolis');
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="brand-stripe ${stripeClass}"></div>
+                    <div class="card-body">
+                        <div class="saldo-badge">${p.type.toUpperCase()}</div>
+                        <h3>${p.name}</h3>
+                        <p style="color:#888; font-size:0.9rem;">${p.desc}</p>
+                        <div class="price">$${p.price} <span>MXN</span></div>
+                    </div>
+                    <button class="btn-buy" onclick="addToCart(${p.id})">AGREGAR</button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- CART LOGIC ---
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            cart.push(product);
+            document.getElementById('cart-count').innerText = cart.length;
+        }
+
+        function openCart() {
+            if (cart.length === 0) return alert("Tu carrito está vacío.");
+            
+            const list = document.getElementById('cart-items');
+            list.innerHTML = '';
+            let total = 0;
+
+            cart.forEach(item => {
+                total += item.price;
+                list.innerHTML += `
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px; border-bottom:1px solid #333; padding-bottom:5px;">
+                        <span>${item.name}</span>
+                        <span style="font-weight:bold;">$${item.price}</span>
+                    </div>
+                `;
+            });
+
+            document.getElementById('cart-total').innerText = `$${total} MXN`;
+            
+            // Reset modal state
+            document.getElementById('btn-pay').style.display = 'block';
+            document.getElementById('bank-details').style.display = 'none';
+            
+            openModal('cartModal');
+        }
+
+        function checkout() {
+            if (!user) {
+                closeModal('cartModal');
+                alert("Debes iniciar sesión para ver los datos de pago.");
+                openModal('authModal');
+                return;
+            }
+
+            // Show Bank Info
+            document.getElementById('btn-pay').style.display = 'none';
+            document.getElementById('bank-details').style.display = 'block';
+        }
+
+        // --- AUTH LOGIC ---
+        function login() {
+            const u = document.getElementById('l-email').value;
+            const p = document.getElementById('l-pass').value;
+            
+            const storedPass = localStorage.getItem('u_' + u);
+            
+            if (storedPass && storedPass === p) {
+                user = u;
+                localStorage.setItem('cineUser', u);
+                updateAuthUI();
+                closeModal('authModal');
+                // If cart has items, reopen cart
+                if(cart.length > 0) openCart();
+            } else {
+                alert("Usuario no registrado o contraseña incorrecta.");
+            }
+        }
+
+        function register() {
+            const u = document.getElementById('r-email').value;
+            const p = document.getElementById('r-pass').value;
+            
+            if (!u || !p) return alert("Llena los campos");
+            
+            localStorage.setItem('u_' + u, p);
+            alert("Registro exitoso. Inicia sesión.");
+            toggleAuth('login');
+        }
+
+        function logout() {
+            user = null;
+            localStorage.removeItem('cineUser');
+            updateAuthUI();
+            location.reload();
+        }
+
+        function updateAuthUI() {
+            if (user) {
+                document.getElementById('user-panel').style.display = 'block';
+                document.getElementById('username-display').innerText = user;
+                document.getElementById('login-btn').style.display = 'none';
+            } else {
+                document.getElementById('user-panel').style.display = 'none';
+                document.getElementById('login-btn').style.display = 'block';
+            }
+        }
+
+        // --- UTILS ---
+        function sendWhatsapp() {
+            let total = 0;
+            let msg = `Hola Francisco, soy ${user}. Quiero comprar estos paquetes de Cine:%0A`;
+            
+            cart.forEach(p => {
+                total += p.price;
+                msg += `- ${p.name} ($${p.price})%0A`;
+            });
+            
+            msg += `%0ATotal a pagar: $${total} MXN.%0A%0AHe realizado la transferencia a tu cuenta NVIO. Adjunto comprobante.`;
+            
+            window.open(`https://wa.me/${CONFIG.phone}?text=${msg}`, '_blank');
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function toggleAuth(view) {
+            document.getElementById('login-view').style.display = view === 'login' ? 'block' : 'none';
+            document.getElementById('register-view').style.display = view === 'register' ? 'block' : 'none';
+        }
+
+        // Close modal on click outside
+        window.onclick = function(event) {
+            if (event.target.className === 'modal') {
+                event.target.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
